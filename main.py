@@ -1,17 +1,18 @@
 import os
-import sys
 
-name = os.listdir("/input")[0]
+name = next(n for n in os.listdir("/input") if n.endswith(".in"))
 with open("/input/" + name, "rb") as f:
-    data = f.read().rstrip(b"\r\n")
+    data = f.read()
+if data.endswith(b"\r\n"):
+    data = data[:-2]
+elif data.endswith(b"\n"):
+    data = data[:-1]
 
 if not data:
     out = b""
 else:
     sample = data[:256]
-    transitions = 0
-    for a, b in zip(sample, sample[1:]):
-        transitions += a != b
+    transitions = sum(a != b for a, b in zip(sample, sample[1:]))
     if len(sample) > 20 and transitions < len(sample) // 8:
         import re
         out = re.sub(rb"(.)\1*", lambda m: m[0][:1] + str(len(m[0])).encode(), data)
